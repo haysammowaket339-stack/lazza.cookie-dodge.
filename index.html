@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>LAZZA COOKIE DODGE - HARDCORE DROP</title>
+    <!-- Clean modern fonts from Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Lock viewport on mobile devices and prevent unwanted scrolling or zoom */
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            touch-action: manipulation;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100dvh;
+            overflow: hidden;
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at top, #3E1D64 0%, #2C1349 60%, #170829 100%);
+            color: #FFFFFF;
+        }
+
+        /* 3D mobile arcade buttons */
+        .btn-sunny-3d {
+            background: linear-gradient(180deg, #FFE17D 0%, #F7C948 55%, #D99B16 100%);
+            box-shadow: 0 5px 0 #7C4D00, 0 10px 20px rgba(0, 0, 0, 0.45);
+            transition: transform 0.08s ease, box-shadow 0.08s ease;
+        }
+        .btn-sunny-3d:active, .btn-sunny-3d.pressed {
+            transform: translateY(4px) scale(0.97);
+            box-shadow: 0 1px 0 #7C4D00, 0 4px 8px rgba(0, 0, 0, 0.45);
+        }
+
+        .btn-royal-3d {
+            background: linear-gradient(180deg, #542887 0%, #3E1D64 100%);
+            box-shadow: 0 5px 0 #1A0A2E, 0 8px 14px rgba(0, 0, 0, 0.4);
+            transition: transform 0.08s ease, box-shadow 0.08s ease;
+        }
+        .btn-royal-3d:active, .btn-royal-3d.pressed {
+            transform: translateY(4px) scale(0.96);
+            box-shadow: 0 1px 0 #1A0A2E, 0 3px 6px rgba(0, 0, 0, 0.4);
+        }
+
+        .btn-choco-3d {
+            background: linear-gradient(180deg, #6A371C 0%, #4B2613 100%);
+            box-shadow: 0 5px 0 #230F06, 0 8px 16px rgba(0, 0, 0, 0.45);
+            transition: transform 0.08s ease, box-shadow 0.08s ease;
+        }
+        .btn-choco-3d:active, .btn-choco-3d.pressed {
+            transform: translateY(4px) scale(0.96);
+            box-shadow: 0 1px 0 #230F06, 0 3px 6px rgba(0, 0, 0, 0.45);
+        }
+
+        /* Main game container */
+        #gameContainer {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            border-radius: 22px;
+            overflow: hidden;
+            border: 3px solid #F7C948;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65), inset 0 0 28px rgba(247, 201, 72, 0.18);
+            background: linear-gradient(180deg, #210D38 0%, #2C1349 72%, #4B2613 100%);
+        }
+
+        canvas#gameCanvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            touch-action: none;
+        }
+
+        /* Free box voucher ticket */
+        .voucher-ticket {
+            background: radial-gradient(circle at top right, #FFFFFF 0%, #FEF3C7 100%);
+            border: 3px dashed #B45309;
+            position: relative;
+        }
+        .voucher-ticket::before,
+        .voucher-ticket::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            width: 22px;
+            height: 22px;
+            background: #210D38;
+            border-radius: 50%;
+            transform: translateY(-50%);
+        }
+        .voucher-ticket::before { left: -13px; }
+        .voucher-ticket::after { right: -13px; }
+
+        @keyframes floatBounce {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-6px) rotate(3deg); }
+        }
+        .animate-float {
+            animation: floatBounce 2.1s ease-in-out infinite;
+        }
+
+        @keyframes dangerPulse {
+            0%, 100% { box-shadow: inset 0 0 0px rgba(239, 68, 68, 0); }
+            50% { box-shadow: inset 0 0 36px rgba(239, 68, 68, 0.78); }
+        }
+        .damage-flash {
+            animation: dangerPulse 0.35s ease-out;
+        }
+    </style>
+</head>
+<body class="flex flex-col justify-between p-2.5 sm:p-4 max-w-lg mx-auto">
+
+    <!-- Top HUD: Brand + Hearts + Timer + Score + Mute -->
+    <header class="flex items-center justify-between bg-[#210D38]/95 border-2 border-[#F7C948]/60 rounded-2xl px-2.5 py-2 shadow-lg shrink-0 gap-1">
+        <div class="flex items-center gap-2">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#6A371C] to-[#4B2613] border-2 border-[#F7C948] flex items-center justify-center shadow shrink-0">
+                <span class="text-lg">🍪</span>
+            </div>
+            <div class="leading-tight">
+                <div class="flex items-center gap-1">
+                    <span class="text-xs sm:text-sm font-black text-[#F7C948] tracking-tight">LAZZA DROP</span>
+                    <span class="text-[9px] font-black bg-red-600 text-white px-1.5 py-0.5 rounded">HARDCORE</span>
+                </div>
+                <!-- 3 Hearts -->
+                <div id="heartsDisplay" class="text-xs tracking-tight mt-0.5" aria-label="Remaining Hearts">
+                    ❤️❤️❤️
+                </div>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+            <!-- Timer -->
+            <div id="timerBox" class="bg-[#3E1D64] px-2 py-1 rounded-xl border border-purple-400/40 flex items-center gap-1">
+                <span class="text-xs">⏱️</span>
+                <span id="timerDisplay" class="text-sm font-black text-white">45</span>
+            </div>
+            <!-- Score -->
+            <div class="bg-[#4B2613] px-2.5 py-1 rounded-xl border border-[#F7C948]/70 flex items-center gap-1">
+                <span class="text-xs">⭐</span>
+                <span id="scoreDisplay" class="text-sm font-black text-[#F7C948]">0</span>
+            </div>
+            <!-- Mute Toggle -->
+            <button id="muteBtn" aria-label="Toggle Sound" class="w-9 h-9 rounded-xl btn-royal-3d flex items-center justify-center text-[#F7C948] border border-purple-400/40 shrink-0">
+                <span id="muteIcon" class="text-base">🔊</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Prize Meter toward Free Lazza Cookie Box -->
+    <div class="my-1.5 px-1 shrink-0">
+        <div class="flex justify-between items-center text-[11px] font-extrabold mb-1">
+            <span class="text-amber-200">Goal: 1,500 pts for Free Lazza Box 🎁</span>
+            <span id="prizePercentText" class="text-[#F7C948]">0%</span>
+        </div>
+        <div class="w-full h-3 bg-[#1A0A2E] rounded-full p-0.5 border border-[#F7C948]/50 overflow-hidden">
+            <div id="prizeProgressBar" class="h-full w-0 rounded-full bg-gradient-to-r from-emerald-400 via-amber-400 to-[#F7C948] transition-all duration-150"></div>
+        </div>
+    </div>
+
+    <!-- Main Game Canvas Area -->
+    <main class="flex-1 min-h-0 w-full flex flex-col">
+        <div id="gameContainer">
+            <canvas id="gameCanvas"></canvas>
+
+            <!-- Copy Toast -->
+            <div id="toastMessage" class="hidden absolute top-3 left-1/2 -translate-x-1/2 bg-emerald-600 text-white text-xs font-black px-4 py-2 rounded-full shadow-xl border border-white z-50 whitespace-nowrap">
+                Reward code copied! ✅
+            </div>
+
+            <!-- 1. Start Overlay -->
+            <div id="startOverlay" class="absolute inset-0 bg-[#210D38]/96 backdrop-blur-sm flex flex-col items-center justify-center p-4 text-center z-20 overflow-y-auto">
+                <div class="relative mb-2">
+                    <div class="w-20 h-20 rounded-3xl bg-gradient-to-br from-[#6A371C] to-[#4B2613] border-4 border-[#F7C948] flex items-center justify-center text-5xl shadow-2xl animate-float">
+                        🍪
+                    </div>
+                    <span class="absolute -top-2 -right-5 bg-red-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full border border-white shadow">
+                        HARDCORE DROP 🔥
+                    </span>
+                </div>
+
+                <h1 class="text-xl sm:text-2xl font-black text-[#F7C948] mb-1 drop-shadow">LAZZA COOKIE DODGE</h1>
+                <p class="text-xs sm:text-sm font-bold text-amber-100 mb-3">Blast splitting cookies &amp; dodge raining chunks!</p>
+
+                <!-- Hardcore Rules -->
+                <div class="w-full bg-[#3E1D64] border-2 border-[#F7C948]/40 rounded-2xl p-3.5 mb-4 text-left space-y-2 text-xs sm:text-sm font-semibold">
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-lg">💥</span>
+                        <span>Shots split cookies into <b class="text-[#F7C948]">fast spinning chunks</b> raining down!</span>
+                    </div>
+                    <div class="flex items-center gap-2.5 text-red-200">
+                        <span class="text-lg">⚠️</span>
+                        <span>Any cookie or chunk hitting your blaster costs <b class="text-red-400">1 of 3 hearts ❤️</b> (you get <b class="text-amber-300">3 full runs</b>)!</span>
+                    </div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-lg">🛡️</span>
+                        <span>Grab <b class="text-sky-300">Milk Shields 🛡️</b> &amp; <b class="text-amber-300">Rapid-Fire ⚡</b> power-ups!</span>
+                    </div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-lg">🎁</span>
+                        <span>Reach <b class="text-emerald-300">1,500 pts</b> in 45s to win a <b class="text-[#F7C948]">Free Lazza Cookie Box</b>!</span>
+                    </div>
+                </div>
+
+                <button id="startGameBtn" class="w-full py-3.5 rounded-2xl btn-sunny-3d text-[#2C1349] font-black text-lg border-2 border-white">
+                    START HARDCORE DROP 🚀
+                </button>
+            </div>
+
+            <!-- 2. Victory Voucher Overlay -->
+            <div id="winOverlay" class="hidden absolute inset-0 bg-[#210D38]/96 backdrop-blur-md flex-col items-center justify-between p-4 text-center z-30 overflow-y-auto">
+                <div class="w-full flex flex-col items-center my-auto">
+                    <div class="text-4xl sm:text-5xl mb-1 animate-float">🏆🎁🍪</div>
+                    <h2 class="text-xl sm:text-2xl font-black text-[#F7C948] leading-tight">
+                        You Won a Free Lazza Cookie Box!
+                    </h2>
+                    <p class="text-xs font-semibold text-purple-200 mt-1 mb-3">
+                        Hardcore cleared with <span id="winScoreText" class="text-[#F7C948] font-black">1500</span> points!
+                    </p>
+
+                    <!-- Reward Voucher Card -->
+                    <div class="voucher-ticket w-full rounded-2xl p-3.5 text-[#2C1349] shadow-2xl mb-3">
+                        <div class="flex items-center justify-between border-b-2 border-amber-400/50 pb-2 mb-2">
+                            <div class="flex items-center gap-1.5">
+                                <span class="bg-[#2C1349] text-[#F7C948] text-xs font-black px-2 py-0.5 rounded-lg">LAZZA</span>
+                                <span class="text-xs font-black text-[#4B2613]">Free Cookie Box Voucher</span>
+                            </div>
+                            <span class="text-[10px] font-extrabold bg-emerald-600 text-white px-2 py-0.5 rounded-full">CLAIMED ✓</span>
+                        </div>
+
+                        <div class="text-[11px] font-extrabold text-[#4B2613] mb-1 text-left">Your Unique Redemption Code:</div>
+                        <div class="bg-[#2C1349] text-[#F7C948] rounded-xl py-2 px-3 flex items-center justify-between gap-2 border-2 border-[#F7C948]">
+                            <span id="promoCodeDisplay" class="font-mono text-sm sm:text-base font-black tracking-wider select-all">LAZZA-FREE-7391</span>
+                            <button id="copyCodeBtn" class="bg-[#F7C948] active:scale-95 text-[#2C1349] text-xs font-black px-3 py-1.5 rounded-lg shadow shrink-0">
+                                Copy 📋
+                            </button>
+                        </div>
+
+                        <div class="mt-2.5 flex items-center justify-center gap-1.5 text-[11px] font-extrabold text-[#4B2613] bg-amber-200/80 py-1.5 px-2 rounded-lg">
+                            <span>📸</span>
+                            <span>Take a screenshot to show at checkout!</span>
+                        </div>
+                    </div>
+
+                    <div class="w-full flex flex-col gap-2">
+                        <button id="shareWinBtn" class="w-full py-2.5 rounded-xl btn-choco-3d text-[#F7C948] font-black text-sm border border-[#F7C948]/50">
+                            Share Your Win 📲
+                        </button>
+                        <button id="playAgainWinBtn" class="w-full py-3 rounded-xl btn-sunny-3d text-[#2C1349] font-black text-base border-2 border-white">
+                            Play Again 🔄
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. Game Over Overlay -->
+            <div id="loseOverlay" class="hidden absolute inset-0 bg-[#210D38]/96 backdrop-blur-sm flex-col items-center justify-center p-5 text-center z-30">
+                <div id="loseEmoji" class="text-5xl mb-2 animate-float">💥🍪</div>
+                <h2 id="loseTitle" class="text-2xl font-black text-red-400 mb-1">Run Lost!</h2>
+                <p id="loseSubtitle" class="text-xs sm:text-sm font-semibold text-purple-200 mb-3">
+                    Falling cookie chunks overwhelmed your blaster!
+                </p>
+
+                <div class="w-full bg-[#3E1D64] border-2 border-[#F7C948]/40 rounded-2xl p-3.5 mb-5">
+                    <div class="text-xs text-purple-200 font-bold">Final Score • <span id="loseAttemptsText" class="text-amber-300">2 runs left</span></div>
+                    <div class="text-2xl font-black text-[#F7C948] mt-0.5"><span id="loseScoreText">0</span> / 1,500</div>
+                    <div class="text-[11px] text-amber-200 font-semibold mt-1">Tip: Grab Milk Shields 🛡️ and Rapid-Fire ⚡ to clear split chunks easily!</div>
+                </div>
+
+                <button id="retryGameBtn" class="w-full py-3.5 rounded-2xl btn-sunny-3d text-[#2C1349] font-black text-lg border-2 border-white">
+                    Next Run 🚀
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Bottom Controls: Left, Toggleable Auto-Fire, Right -->
+    <footer class="mt-2 shrink-0 grid grid-cols-12 gap-2 items-center">
+        <button id="btnLeft" aria-label="Move Left" class="col-span-4 btn-royal-3d py-3 rounded-2xl border-2 border-purple-400/40 flex items-center justify-center gap-1 text-white">
+            <svg class="w-5 h-5 text-[#F7C948]" fill="none" stroke="currentColor" stroke-width="3.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+            </svg>
+            <span class="text-xs sm:text-sm font-black">LEFT</span>
+        </button>
+
+        <!-- Optional Toggleable Auto-Fire Button -->
+        <button id="autoFireToggleBtn" aria-pressed="true" class="col-span-4 py-3 rounded-2xl btn-sunny-3d text-[#2C1349] border-2 border-white flex items-center justify-center gap-1 font-black text-xs">
+            <span>🔥</span>
+            <span id="autoFireLabel">AUTO: ON</span>
+        </button>
+
+        <button id="btnRight" aria-label="Move Right" class="col-span-4 btn-royal-3d py-3 rounded-2xl border-2 border-purple-400/40 flex items-center justify-center gap-1 text-white">
+            <span class="text-xs sm:text-sm font-black">RIGHT</span>
+            <svg class="w-5 h-5 text-[#F7C948]" fill="none" stroke="currentColor" stroke-width="3.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+            </svg>
+        </button>
+    </footer>
+
+    <script>
+        /**
+         * ============================================================================
+         * LAZZA COOKIE DODGE - HARDCORE DROP
+         * Single-file mobile-first arcade game (100dvh) for GitHub Pages.
+         * ============================================================================
+         */
+
+        // --- 1. Synthesized Web Audio Sound Effects ---
+        class SoundEngine {
+            constructor() {
+                this.muted = false;
+                this.ctx = null;
+            }
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) this.ctx = new AudioCtx();
+                }
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+            tone(f1, f2, dur, type = 'sine', vol = 0.13) {
+                if (this.muted) return;
+                try {
+                    this.init();
+                    if (!this.ctx) return;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(f1, this.ctx.currentTime);
+                    if (f2) osc.frequency.exponentialRampToValueAtTime(f2, this.ctx.currentTime + dur);
+                    gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + dur);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start();
+                    osc.stop(this.ctx.currentTime + dur);
+                } catch (e) {}
+            }
+            shoot() {
+                this.tone(440, 840, 0.08, 'sine', 0.08);
+            }
+            splitCookie() {
+                this.tone(350, 170, 0.15, 'triangle', 0.17);
+            }
+            destroyChunk() {
+                this.tone(640, 1080, 0.12, 'sine', 0.14);
+            }
+            powerup() {
+                this.tone(540, 1220, 0.22, 'triangle', 0.19);
+            }
+            playerHit() {
+                this.tone(220, 62, 0.35, 'sawtooth', 0.25);
+            }
+            gameOver() {
+                const notes = [330, 277, 220, 165];
+                notes.forEach((n, i) => setTimeout(() => this.tone(n, n * 0.85, 0.24, 'sawtooth', 0.19), i * 130));
+            }
+            victory() {
+                const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+                notes.forEach((n, i) => setTimeout(() => this.tone(n, n * 1.03, 0.28, 'triangle', 0.21), i * 110));
+            }
+        }
+
+        const sfx = new SoundEngine();
+
+        // --- 2. Balanced Game Configuration & State ---
+        const WIN_SCORE = 1500;
+        const ROUND_SECONDS = 50;
+        const MAX_HEARTS = 3;
+        const MAX_ATTEMPTS = 3;
+
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const gameContainer = document.getElementById('gameContainer');
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const timerDisplay = document.getElementById('timerDisplay');
+        const timerBox = document.getElementById('timerBox');
+        const heartsDisplay = document.getElementById('heartsDisplay');
+        const prizeProgressBar = document.getElementById('prizeProgressBar');
+        const prizePercentText = document.getElementById('prizePercentText');
+
+        let width = 360;
+        let height = 520;
+        let gameState = 'START'; // START, PLAYING, WIN, LOSE
+        let score = 0;
+        let hearts = MAX_HEARTS;
+        let attemptsLeft = MAX_ATTEMPTS;
+        let timeLeft = ROUND_SECONDS;
+        let lastTime = 0;
+        let timerAcc = 0;
+        let spawnAcc = 0;
+        let sideSpawnAcc = 0;
+        let autoFireTimer = 0;
+        let animClock = 0;
+        let screenShake = 0;
+        let autoFireEnabled = true;
+
+        const player = {
+            x: 180,
+            y: 460,
+            radius: 22,
+            speed: 6.2,
+            invulnTimer: 0,
+            milkShieldTimer: 0,
+            rapidFireTimer: 0
+        };
+
+        const controls = {
+            left: false,
+            right: false,
+            dragging: false
+        };
+
+        let bullets = [];
+        let hazards = [];
+        let pickups = [];
+        let particles = [];
+        let floatTexts = [];
+        let confetti = [];
+
+        // --- 3. Balanced Cookie Spawners (Top & Sides) ---
+        function spawnTopCookieWave() {
+            const difficulty = 0.8 + (score / WIN_SCORE) * 0.65;
+            const waveCount = score >= 950 ? 2 : 1;
+
+            for (let w = 0; w < waveCount; w++) {
+                const margin = 38;
+                const x = margin + Math.random() * Math.max(40, width - margin * 2);
+                const tierRoll = Math.random();
+                const tier = tierRoll < 0.2 ? 3 : (tierRoll < 0.68 ? 2 : 1);
+                const radius = tier === 3 ? 27 : (tier === 2 ? 20 : 13);
+                const dir = Math.random() < 0.5 ? -1 : 1;
+
+                hazards.push({
+                    x,
+                    y: -radius - w * 32,
+                    vx: dir * (1.1 + Math.random() * 1.3) * difficulty,
+                    vy: (tier === 1 ? 2.25 : 1.25 + Math.random() * 0.75) * difficulty,
+                    radius,
+                    tier,
+                    hp: tier === 3 ? 2 : (tier === 2 ? 2 : 1),
+                    rot: Math.random() * Math.PI * 2,
+                    rotSpeed: dir * (0.04 + Math.random() * 0.04),
+                    hitFlash: 0
+                });
+            }
+        }
+
+        function spawnSideCookie() {
+            const fromLeft = Math.random() < 0.5;
+            const difficulty = 0.8 + (score / WIN_SCORE) * 0.6;
+            const tier = Math.random() < 0.45 ? 2 : 1;
+            const radius = tier === 2 ? 19 : 13;
+
+            hazards.push({
+                x: fromLeft ? -radius : width + radius,
+                y: 35 + Math.random() * (height * 0.3),
+                vx: (fromLeft ? 1 : -1) * (1.55 + Math.random() * 1.1) * difficulty,
+                vy: (1.15 + Math.random() * 0.75) * difficulty,
+                radius,
+                tier,
+                hp: tier === 2 ? 2 : 1,
+                rot: Math.random() * Math.PI * 2,
+                rotSpeed: (fromLeft ? 1 : -1) * 0.07,
+                hitFlash: 0
+            });
+        }
+
+        // Split hit cookies into controlled chunks with gentle gravity
+        function splitCookieIntoChunks(parent) {
+            const nextTier = Math.max(1, parent.tier - 1);
+            const count = 2;
+            const chunkRadius = nextTier === 2 ? 18 : 12.5;
+
+            for (let i = 0; i < count; i++) {
+                const spreadVx = (i === 0 ? -1 : 1) * (1.8 + Math.random() * 1.1);
+                hazards.push({
+                    x: parent.x + spreadVx * 4,
+                    y: parent.y,
+                    vx: spreadVx,
+                    vy: -2.0 - Math.random() * 1.2,
+                    radius: chunkRadius,
+                    tier: nextTier,
+                    hp: nextTier === 2 ? 2 : 1,
+                    rot: Math.random() * Math.PI * 2,
+                    rotSpeed: (Math.random() - 0.5) * 0.18,
+                    hitFlash: 0
+                });
+            }
+        }
+
+        function maybeDropPowerup(x, y) {
+            const roll = Math.random();
+            if (roll < 0.2) {
+                pickups.push({ x, y, vy: 2.5, radius: 16, kind: 'SHIELD' });
+            } else if (roll < 0.38) {
+                pickups.push({ x, y, vy: 2.5, radius: 16, kind: 'RAPID' });
+            } else if (roll < 0.65) {
+                pickups.push({ x, y, vy: 2.7, radius: 15, kind: 'STAR' });
+            }
+        }
+
+        function spawnParticles(x, y, color, count = 10) {
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x,
+                    y,
+                    vx: (Math.random() - 0.5) * 8,
+                    vy: (Math.random() - 0.5) * 8,
+                    r: 2.5 + Math.random() * 4,
+                    color,
+                    life: 1.0
+                });
+            }
+        }
+
+        function addFloatText(x, y, text, color = '#F7C948') {
+            floatTexts.push({
+                x: Math.min(width - 55, Math.max(55, x)),
+                y,
+                text,
+                color,
+                life: 1.0
+            });
+        }
+
+        // --- 4. Game Flow, Attempts & Score / Hearts ---
+        function startGame(resetAttempts = false) {
+            sfx.init();
+            if (resetAttempts) {
+                attemptsLeft = MAX_ATTEMPTS;
+            }
+            score = 0;
+            hearts = MAX_HEARTS;
+            timeLeft = ROUND_SECONDS;
+            timerAcc = 0;
+            spawnAcc = 0;
+            sideSpawnAcc = 0;
+            autoFireTimer = 0;
+            screenShake = 0;
+
+            player.x = width / 2;
+            player.y = height - 42;
+            player.invulnTimer = 45;
+            player.milkShieldTimer = 0;
+            player.rapidFireTimer = 0;
+
+            bullets = [];
+            hazards = [];
+            pickups = [];
+            particles = [];
+            floatTexts = [];
+            confetti = [];
+
+            spawnTopCookieWave();
+
+            updateHUD();
+            gameState = 'PLAYING';
+        }
+
+        function updateHUD() {
+            scoreDisplay.textContent = score;
+            timerDisplay.textContent = Math.max(0, Math.ceil(timeLeft));
+
+            let heartsStr = '';
+            for (let i = 0; i < MAX_HEARTS; i++) {
+                heartsStr += i < hearts ? '❤️' : '🖤';
+            }
+            heartsDisplay.textContent = `${heartsStr} (${attemptsLeft}/${MAX_ATTEMPTS})`;
+
+            if (timeLeft <= 10) {
+                timerBox.classList.add('border-red-400', 'bg-red-950/80');
+            } else {
+                timerBox.classList.remove('border-red-400', 'bg-red-950/80');
+            }
+
+            const pct = Math.min(100, Math.floor((score / WIN_SCORE) * 100));
+            prizeProgressBar.style.width = `${pct}%`;
+            prizePercentText.textContent = `${pct}%`;
+        }
+
+        function addScore(pts) {
+            if (gameState !== 'PLAYING') return;
+            score += pts;
+            updateHUD();
+            if (score >= WIN_SCORE) {
+                score = WIN_SCORE;
+                updateHUD();
+                handleVictory();
+            }
+        }
+
+        function damagePlayer(hitX, hitY) {
+            if (player.invulnTimer > 0) return;
+
+            if (player.milkShieldTimer > 0) {
+                player.milkShieldTimer = 0;
+                player.invulnTimer = 45;
+                sfx.powerup();
+                spawnParticles(player.x, player.y, '#FFFFFF', 18);
+                addFloatText(player.x, player.y - 36, 'MILK SHIELD BLOCKED! 🛡️', '#7DD3FC');
+                return;
+            }
+
+            hearts--;
+            player.invulnTimer = 95;
+            screenShake = 10;
+            sfx.playerHit();
+            spawnParticles(hitX, hitY, '#EF4444', 18);
+            addFloatText(player.x, player.y - 38, '-1 HEART! ❤️', '#FCA5A5');
+
+            gameContainer.classList.remove('damage-flash');
+            void gameContainer.offsetWidth;
+            gameContainer.classList.add('damage-flash');
+
+            updateHUD();
+
+            if (hearts <= 0) {
+                handleGameOver('HIT');
+            }
+        }
+
+        function handleGameOver(reason) {
+            gameState = 'LOSE';
+            sfx.gameOver();
+            attemptsLeft = Math.max(0, attemptsLeft - 1);
+            updateHUD();
+
+            const titleEl = document.getElementById('loseTitle');
+            const subEl = document.getElementById('loseSubtitle');
+            const emojiEl = document.getElementById('loseEmoji');
+            const attemptsEl = document.getElementById('loseAttemptsText');
+            const retryBtn = document.getElementById('retryGameBtn');
+
+            if (reason === 'TIME') {
+                emojiEl.textContent = '⏰🍪';
+                titleEl.textContent = 'Time’s Up!';
+                subEl.textContent = 'Use Rapid-Fire ⚡ and collect ⭐ stars to reach 1,500 pts faster!';
+            } else {
+                emojiEl.textContent = '💥🍪';
+                titleEl.textContent = 'Blaster Wrecked!';
+                subEl.textContent = 'Falling cookie chunks hit you 3 times. Keep weaving!';
+            }
+
+            if (attemptsLeft > 0) {
+                attemptsEl.textContent = `${attemptsLeft} of ${MAX_ATTEMPTS} attempts left`;
+                retryBtn.textContent = 'Next Attempt 🚀';
+            } else {
+                titleEl.textContent = 'Out of Attempts!';
+                attemptsEl.textContent = `0 of ${MAX_ATTEMPTS} attempts left`;
+                retryBtn.textContent = 'Restart 3 Attempts 🔄';
+            }
+
+            document.getElementById('loseScoreText').textContent = score;
+            const loseOverlay = document.getElementById('loseOverlay');
+            loseOverlay.classList.remove('hidden');
+            loseOverlay.classList.add('flex');
+        }
+
+        function generateVoucherCode() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let suffix = '';
+            for (let i = 0; i < 4; i++) {
+                suffix += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return `LAZZA-FREE-${suffix}`;
+        }
+
+        function handleVictory() {
+            gameState = 'WIN';
+            sfx.victory();
+
+            const colors = ['#F7C948', '#FFFFFF', '#34D399', '#F472B6', '#60A5FA'];
+            for (let i = 0; i < 90; i++) {
+                confetti.push({
+                    x: Math.random() * width,
+                    y: -20 - Math.random() * height * 0.5,
+                    vx: (Math.random() - 0.5) * 4,
+                    vy: 2.5 + Math.random() * 4,
+                    size: 6 + Math.random() * 6,
+                    color: colors[i % colors.length],
+                    rot: Math.random() * Math.PI * 2,
+                    rotSpeed: (Math.random() - 0.5) * 0.2
+                });
+            }
+
+            document.getElementById('winScoreText').textContent = score;
+            document.getElementById('promoCodeDisplay').textContent = generateVoucherCode();
+
+            const winOverlay = document.getElementById('winOverlay');
+            winOverlay.classList.remove('hidden');
+            winOverlay.classList.add('flex');
+        }
+
+        function fireBlasterShot() {
+            sfx.shoot();
+            if (player.rapidFireTimer > 0) {
+                bullets.push(
+                    { x: player.x - 9, y: player.y - player.radius - 4, vy: -14.5, radius: 5.5 },
+                    { x: player.x + 9, y: player.y - player.radius - 4, vy: -14.5, radius: 5.5 }
+                );
+            } else {
+                bullets.push({
+                    x: player.x,
+                    y: player.y - player.radius - 6,
+                    vy: -14,
+                    radius: 6
+                });
+            }
+        }
+
+        // --- 5. Simulation & Collision Loop ---
+        function update(dt) {
+            animClock += 0.08;
+            if (screenShake > 0.5) screenShake *= 0.85;
+
+            if (gameState === 'WIN') {
+                for (const c of confetti) {
+                    c.x += c.vx;
+                    c.y += c.vy;
+                    c.rot += c.rotSpeed;
+                    if (c.y > height + 20) c.y = -15;
+                }
+                return;
+            }
+
+            if (gameState !== 'PLAYING') return;
+
+            timerAcc += dt;
+            if (timerAcc >= 1) {
+                timeLeft -= timerAcc;
+                timerAcc = 0;
+                updateHUD();
+                if (timeLeft <= 0) {
+                    handleGameOver('TIME');
+                    return;
+                }
+            }
+
+            if (player.invulnTimer > 0) player.invulnTimer--;
+            if (player.milkShieldTimer > 0) player.milkShieldTimer--;
+            if (player.rapidFireTimer > 0) player.rapidFireTimer--;
+
+            if (controls.right) player.x += player.speed;
+            if (controls.left) player.x -= player.speed;
+            player.x = Math.max(player.radius + 8, Math.min(width - player.radius - 8, player.x));
+
+            // Optional toggleable auto-fire
+            if (autoFireEnabled) {
+                autoFireTimer++;
+                const cadence = player.rapidFireTimer > 0 ? 4 : 7;
+                if (autoFireTimer >= cadence) {
+                    autoFireTimer = 0;
+                    fireBlasterShot();
+                }
+            }
+
+            // Balanced spawning from top and sides
+            spawnAcc += dt;
+            const topInterval = Math.max(1.25, 2.0 - (score / WIN_SCORE) * 0.65);
+            if (spawnAcc >= topInterval && hazards.length < 11) {
+                spawnTopCookieWave();
+                spawnAcc = 0;
+            }
+
+            sideSpawnAcc += dt;
+            const sideInterval = Math.max(2.1, 3.3 - (score / WIN_SCORE) * 1.0);
+            if (sideSpawnAcc >= sideInterval && hazards.length < 11) {
+                spawnSideCookie();
+                sideSpawnAcc = 0;
+            }
+
+            // Bullets vs cookies & chunks
+            for (let i = bullets.length - 1; i >= 0; i--) {
+                const b = bullets[i];
+                b.y += b.vy;
+
+                let hit = false;
+                for (let j = hazards.length - 1; j >= 0; j--) {
+                    const h = hazards[j];
+                    if (Math.hypot(b.x - h.x, b.y - h.y) < b.radius + h.radius) {
+                        hit = true;
+                        h.hp--;
+                        h.hitFlash = 5;
+
+                        if (h.hp <= 0) {
+                            hazards.splice(j, 1);
+
+                            if (h.tier > 1) {
+                                sfx.splitCookie();
+                                screenShake = 5;
+                                spawnParticles(h.x, h.y, '#D97706', 12);
+                                splitCookieIntoChunks(h);
+                                addFloatText(h.x, h.y, 'SPLIT! CHUNKS! ⚠️', '#FDE68A');
+                                addScore(35);
+                            } else {
+                                sfx.destroyChunk();
+                                spawnParticles(h.x, h.y, '#F7C948', 10);
+                                maybeDropPowerup(h.x, h.y);
+                                addFloatText(h.x, h.y, '+25', '#A7F3D0');
+                                addScore(25);
+                            }
+                        } else {
+                            sfx.splitCookie();
+                            spawnParticles(b.x, b.y, '#FFFFFF', 5);
+                        }
+                        break;
+                    }
+                }
+
+                if (hit || b.y < -20) {
+                    bullets.splice(i, 1);
+                }
+            }
+
+            // Falling cookies & split chunks with gentler gravity
+            for (let i = hazards.length - 1; i >= 0; i--) {
+                const h = hazards[i];
+
+                h.vy += h.tier === 1 ? 0.095 : 0.03;
+                h.x += h.vx;
+                h.y += h.vy;
+                h.rot += h.rotSpeed;
+                if (h.hitFlash > 0) h.hitFlash--;
+
+                // Bounce off left/right walls inside arena
+                if (h.y > 0) {
+                    if (h.x - h.radius < 4) {
+                        h.x = h.radius + 4;
+                        h.vx = Math.abs(h.vx);
+                    } else if (h.x + h.radius > width - 4) {
+                        h.x = width - h.radius - 4;
+                        h.vx = -Math.abs(h.vx);
+                    }
+                }
+
+                // Check collision with player blaster
+                if (Math.hypot(h.x - player.x, h.y - player.y) < h.radius + player.radius - 4) {
+                    hazards.splice(i, 1);
+                    damagePlayer(h.x, h.y);
+                    continue;
+                }
+
+                if (h.y - h.radius > height + 24) {
+                    hazards.splice(i, 1);
+                }
+            }
+
+            // Power-up pickups
+            for (let i = pickups.length - 1; i >= 0; i--) {
+                const pk = pickups[i];
+                pk.y += pk.vy;
+
+                if (Math.hypot(pk.x - player.x, pk.y - player.y) < pk.radius + player.radius) {
+                    sfx.powerup();
+                    if (pk.kind === 'SHIELD') {
+                        player.milkShieldTimer = 360;
+                        spawnParticles(pk.x, pk.y, '#FFFFFF', 14);
+                        addFloatText(pk.x, player.y - 34, 'MILK SHIELD! 🛡️', '#7DD3FC');
+                        addScore(30);
+                    } else if (pk.kind === 'RAPID') {
+                        player.rapidFireTimer = 300;
+                        spawnParticles(pk.x, pk.y, '#F7C948', 14);
+                        addFloatText(pk.x, player.y - 34, 'RAPID FIRE! ⚡', '#FDE047');
+                        addScore(30);
+                    } else {
+                        spawnParticles(pk.x, pk.y, '#F7C948', 14);
+                        addFloatText(pk.x, player.y - 34, '+50 ⭐', '#F7C948');
+                        addScore(50);
+                    }
+                    pickups.splice(i, 1);
+                    continue;
+                }
+
+                if (pk.y > height + 25) {
+                    pickups.splice(i, 1);
+                }
+            }
+
+            // Particles & floating texts
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.16;
+                p.life -= 0.038;
+                if (p.life <= 0) particles.splice(i, 1);
+            }
+
+            for (let i = floatTexts.length - 1; i >= 0; i--) {
+                const ft = floatTexts[i];
+                ft.y -= 1.35;
+                ft.life -= 0.026;
+                if (ft.life <= 0) floatTexts.splice(i, 1);
+            }
+        }
+
+        // --- 6. Rendering ---
+        function draw() {
+            ctx.save();
+            if (screenShake > 0.5) {
+                ctx.translate((Math.random() - 0.5) * screenShake, (Math.random() - 0.5) * screenShake);
+            }
+
+            const bg = ctx.createLinearGradient(0, 0, 0, height);
+            bg.addColorStop(0, '#210D38');
+            bg.addColorStop(0.75, '#2C1349');
+            bg.addColorStop(1, '#4B2613');
+            ctx.fillStyle = bg;
+            ctx.fillRect(0, 0, width, height);
+
+            ctx.fillStyle = 'rgba(247, 201, 72, 0.14)';
+            for (let i = 0; i < 15; i++) {
+                const sx = (i * 79) % width;
+                const sy = ((i * 93 + animClock * 10) % Math.max(80, height - 70));
+                ctx.beginPath();
+                ctx.arc(sx, sy, (i % 2) + 1.5, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Bullets
+            for (const b of bullets) {
+                ctx.fillStyle = '#F7C948';
+                ctx.beginPath();
+                ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#FFFFFF';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+            }
+
+            // Cookies & jagged split chunks
+            for (const h of hazards) {
+                ctx.save();
+                ctx.translate(h.x, h.y);
+                ctx.rotate(h.rot);
+                if (h.hitFlash > 0) ctx.scale(1.14, 1.14);
+
+                if (h.tier === 1) {
+                    ctx.fillStyle = 'rgba(239, 68, 68, 0.28)';
+                    ctx.beginPath();
+                    ctx.arc(0, 0, h.radius + 4, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#D97706';
+                    ctx.beginPath();
+                    const spikes = 7;
+                    for (let k = 0; k < spikes; k++) {
+                        const ang = (k / spikes) * Math.PI * 2;
+                        const rad = k % 2 === 0 ? h.radius : h.radius * 0.7;
+                        const px = Math.cos(ang) * rad;
+                        const py = Math.sin(ang) * rad;
+                        if (k === 0) ctx.moveTo(px, py);
+                        else ctx.lineTo(px, py);
+                    }
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.strokeStyle = '#FCA5A5';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#4B2613';
+                    ctx.beginPath();
+                    ctx.arc(0, 0, h.radius * 0.32, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    drawFullCookie(0, 0, h.radius, h.tier === 3);
+                }
+
+                ctx.restore();
+            }
+
+            // Pickups
+            for (const pk of pickups) {
+                ctx.save();
+                ctx.translate(pk.x, pk.y);
+                ctx.font = '24px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                const icon = pk.kind === 'SHIELD' ? '🛡️' : (pk.kind === 'RAPID' ? '⚡' : '⭐');
+                ctx.fillText(icon, 0, 0);
+                ctx.restore();
+            }
+
+            // Clean chocolate-and-cream blaster (no text label)
+            drawCleanBlaster();
+
+            // Particles & floating texts
+            for (const p of particles) {
+                ctx.globalAlpha = Math.max(0, p.life);
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+
+            ctx.textAlign = 'center';
+            for (const ft of floatTexts) {
+                ctx.globalAlpha = Math.max(0, ft.life);
+                ctx.font = '900 13px Inter, sans-serif';
+                ctx.fillStyle = '#170829';
+                ctx.fillText(ft.text, ft.x + 1.5, ft.y + 1.5);
+                ctx.fillStyle = ft.color;
+                ctx.fillText(ft.text, ft.x, ft.y);
+            }
+            ctx.globalAlpha = 1;
+
+            if (gameState === 'WIN') {
+                for (const c of confetti) {
+                    ctx.save();
+                    ctx.translate(c.x, c.y);
+                    ctx.rotate(c.rot);
+                    ctx.fillStyle = c.color;
+                    ctx.fillRect(-c.size / 2, -c.size / 2, c.size, c.size * 0.6);
+                    ctx.restore();
+                }
+            }
+
+            ctx.restore();
+        }
+
+        function drawFullCookie(x, y, r, isBoss) {
+            ctx.fillStyle = isBoss ? '#B45309' : '#D97706';
+            ctx.beginPath();
+            ctx.arc(x, y, r, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = isBoss ? '#F7C948' : '#4B2613';
+            ctx.lineWidth = isBoss ? 3.5 : 2.5;
+            ctx.stroke();
+
+            ctx.fillStyle = '#4B2613';
+            const spots = [
+                [-r * 0.42, -r * 0.34, r * 0.18],
+                [r * 0.4, -r * 0.3, r * 0.16],
+                [-r * 0.32, r * 0.38, r * 0.17],
+                [r * 0.36, r * 0.34, r * 0.19],
+                [0, 0, r * 0.16]
+            ];
+            for (const [dx, dy, sr] of spots) {
+                ctx.beginPath();
+                ctx.arc(x + dx, y + dy, sr, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function drawCleanBlaster() {
+            if (player.invulnTimer > 0 && Math.floor(player.invulnTimer / 5) % 2 === 0) {
+                return;
+            }
+
+            ctx.save();
+            ctx.translate(player.x, player.y);
+
+            if (player.milkShieldTimer > 0) {
+                ctx.strokeStyle = '#7DD3FC';
+                ctx.fillStyle = 'rgba(125, 211, 252, 0.22)';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(0, 0, player.radius + 11 + Math.sin(animClock * 2) * 2, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+            }
+
+            // Cream-gold twin/single barrel tip
+            ctx.fillStyle = '#FDE68A';
+            ctx.beginPath();
+            ctx.roundRect(-7, -player.radius - 9, 14, 14, 5);
+            ctx.fill();
+            ctx.strokeStyle = '#4B2613';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // Sleek chocolate & cream blaster body (clean, no text label)
+            const grad = ctx.createRadialGradient(-5, -6, 3, 0, 0, player.radius);
+            grad.addColorStop(0, '#7B3F1D');
+            grad.addColorStop(1, '#3E1D64');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(0, 0, player.radius, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = '#FDE68A';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            // Inner cream core emblem (purely geometric, no text)
+            ctx.fillStyle = '#FEF3C7';
+            ctx.beginPath();
+            ctx.arc(0, 0, 7.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#4B2613';
+            ctx.beginPath();
+            ctx.arc(0, 0, 3.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        // --- 7. Responsive Resize & Loop ---
+        function resizeCanvas() {
+            const rect = canvas.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            width = rect.width;
+            height = rect.height;
+            canvas.width = width * dpr;
+            canvas.height = height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            player.y = height - 42;
+            player.x = Math.min(width - 35, Math.max(35, player.x || width / 2));
+        }
+
+        function gameLoop(timestamp) {
+            if (!lastTime) lastTime = timestamp;
+            const dt = Math.min(0.05, (timestamp - lastTime) / 1000);
+            lastTime = timestamp;
+
+            update(dt);
+            draw();
+            requestAnimationFrame(gameLoop);
+        }
+
+        // --- 8. Touch Drag, Buttons & UI Bindings ---
+        function movePlayerToPointer(clientX) {
+            const rect = canvas.getBoundingClientRect();
+            const relX = clientX - rect.left;
+            player.x = Math.max(player.radius + 8, Math.min(width - player.radius - 8, relX));
+        }
+
+        canvas.addEventListener('pointerdown', (e) => {
+            if (gameState !== 'PLAYING') return;
+            e.preventDefault();
+            controls.dragging = true;
+            movePlayerToPointer(e.clientX);
+            if (!autoFireEnabled) fireBlasterShot();
+        });
+
+        canvas.addEventListener('pointermove', (e) => {
+            if (gameState !== 'PLAYING' || !controls.dragging) return;
+            e.preventDefault();
+            movePlayerToPointer(e.clientX);
+        });
+
+        const stopDrag = () => { controls.dragging = false; };
+        canvas.addEventListener('pointerup', stopDrag);
+        canvas.addEventListener('pointercancel', stopDrag);
+
+        const bindDirectionBtn = (id, dirKey) => {
+            const el = document.getElementById(id);
+            el.addEventListener('pointerdown', (e) => {
+                e.preventDefault();
+                controls[dirKey] = true;
+                el.classList.add('pressed');
+            });
+            const release = () => {
+                controls[dirKey] = false;
+                el.classList.remove('pressed');
+            };
+            el.addEventListener('pointerup', release);
+            el.addEventListener('pointerleave', release);
+            el.addEventListener('pointercancel', release);
+        };
+
+        bindDirectionBtn('btnLeft', 'left');
+        bindDirectionBtn('btnRight', 'right');
+
+        const autoFireBtn = document.getElementById('autoFireToggleBtn');
+        const autoFireLabel = document.getElementById('autoFireLabel');
+        autoFireBtn.addEventListener('click', () => {
+            autoFireEnabled = !autoFireEnabled;
+            autoFireBtn.setAttribute('aria-pressed', String(autoFireEnabled));
+            if (autoFireEnabled) {
+                autoFireLabel.textContent = 'AUTO: ON';
+                autoFireBtn.classList.remove('btn-royal-3d', 'text-white', 'border-purple-400/40');
+                autoFireBtn.classList.add('btn-sunny-3d', 'text-[#2C1349]', 'border-white');
+            } else {
+                autoFireLabel.textContent = 'TAP SHOT';
+                autoFireBtn.classList.remove('btn-sunny-3d', 'text-[#2C1349]', 'border-white');
+                autoFireBtn.classList.add('btn-royal-3d', 'text-white', 'border-purple-400/40');
+            }
+        });
+
+        window.addEventListener('keydown', (e) => {
+            if (e.code === 'ArrowRight' || e.code === 'KeyD') controls.right = true;
+            if (e.code === 'ArrowLeft' || e.code === 'KeyA') controls.left = true;
+            if (e.code === 'Space' && gameState === 'PLAYING' && !autoFireEnabled) {
+                fireBlasterShot();
+            }
+        });
+        window.addEventListener('keyup', (e) => {
+            if (e.code === 'ArrowRight' || e.code === 'KeyD') controls.right = false;
+            if (e.code === 'ArrowLeft' || e.code === 'KeyA') controls.left = false;
+        });
+
+        document.getElementById('startGameBtn').addEventListener('click', () => {
+            document.getElementById('startOverlay').classList.add('hidden');
+            startGame(true);
+        });
+
+        document.getElementById('playAgainWinBtn').addEventListener('click', () => {
+            const winOverlay = document.getElementById('winOverlay');
+            winOverlay.classList.add('hidden');
+            winOverlay.classList.remove('flex');
+            startGame(true);
+        });
+
+        document.getElementById('retryGameBtn').addEventListener('click', () => {
+            const loseOverlay = document.getElementById('loseOverlay');
+            loseOverlay.classList.add('hidden');
+            loseOverlay.classList.remove('flex');
+            startGame(attemptsLeft <= 0);
+        });
+
+        document.getElementById('copyCodeBtn').addEventListener('click', () => {
+            const codeText = document.getElementById('promoCodeDisplay').textContent;
+            const temp = document.createElement('textarea');
+            temp.value = codeText;
+            document.body.appendChild(temp);
+            temp.select();
+            try {
+                document.execCommand('copy');
+                const toast = document.getElementById('toastMessage');
+                toast.classList.remove('hidden');
+                setTimeout(() => toast.classList.add('hidden'), 2400);
+            } catch (err) {}
+            document.body.removeChild(temp);
+        });
+
+        document.getElementById('shareWinBtn').addEventListener('click', () => {
+            const code = document.getElementById('promoCodeDisplay').textContent;
+            const text = `I beat LAZZA COOKIE DODGE - HARDCORE DROP and won a Free Lazza Cookie Box! Code: ${code}`;
+            if (navigator.share) {
+                navigator.share({ title: 'LAZZA COOKIE DODGE - HARDCORE DROP', text }).catch(() => {});
+            } else {
+                document.getElementById('copyCodeBtn').click();
+            }
+        });
+
+        document.getElementById('muteBtn').addEventListener('click', () => {
+            sfx.muted = !sfx.muted;
+            document.getElementById('muteIcon').textContent = sfx.muted ? '🔇' : '🔊';
+        });
+
+        window.addEventListener('resize', resizeCanvas);
+
+        window.onload = function () {
+            resizeCanvas();
+            requestAnimationFrame(gameLoop);
+        };
+    </script>
+</body>
+</html>
